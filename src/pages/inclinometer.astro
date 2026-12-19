@@ -1,186 +1,1441 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import InclinometerKnowledge from '../components/InclinometerKnowledge.astro';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Digital Online Inclinometer & Spirit Level',
-  url: 'https://aionlineprotractor.com/inclinometer',
-  description: 'Measure slope, incline, and tilt angles using your mobile device accelerometer or on-screen interactive bubble level.',
-  applicationCategory: 'UtilitiesApplication',
-};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Online Clinometer & Digital Inclinometer',
+    url: 'https://aionlineprotractor.com/inclinometer/',
+    description:
+      'Free online clinometer and digital inclinometer. Measure surface tilt, roof pitch (X/12), ADA ramp slope, tree height via live camera sight, or angles on uploaded photos.',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'All',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the difference between an online clinometer and an inclinometer?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Practically they measure the exact same thing: the angle of slope, tilt, or elevation relative to gravity. Inclinometer is commonly used for physical surface tilt, while clinometer is used for sighting distant heights like trees and roofs.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I enable inclinometer sensors on iPhone or iPad?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Tap Enable Motion Sensors above the dial and allow Safari motion sensor access when prompted.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I measure a roof pitch or slope on a desktop computer?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Switch to the Photo Slope tab to upload or paste any roof photo, ramp picture, or blueprint and click two points to measure degrees, percent grade, and X/12 roof pitch.',
+        },
+      },
+    ],
+  },
+];
 ---
 
 <Layout
-  title="Online Inclinometer & Bubble Level - Digital Tilt Angle Finder"
-  description="Free digital inclinometer and spirit level tool. Measure physical slope and surface tilt angles using your smartphone accelerometer or desktop angle simulator."
-  canonical="https://aionlineprotractor.com/inclinometer"
+  title="Online Inclinometer & Clinometer - Free Digital Tilt & Slope Tool"
+  description="Free online inclinometer and digital clinometer tool for instant tilt measurement, roof pitch (X/12), ADA ramp slope, and tree height using phone sensors, camera sight, or photos."
+  keywords="online inclinometer, inclinometer online, online clinometer, digital inclinometer, tilt inclinometer, tilt measurement, inclinometer ai, digital spirit level, roof pitch finder online, camera angle finder, measure tree height clinometer, slope grade calculator"
+  canonical="https://aionlineprotractor.com/inclinometer/"
   jsonLd={jsonLd}
   currentPath="/inclinometer"
 >
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+    <!-- Hero Header -->
     <div class="text-center space-y-2">
-      <span class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-500">
-        Hardware Sensor & Spirit Level
+      <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-neutral-500">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        3-in-1 Digital Tilt, Camera Sight &amp; Spirit Level
       </span>
       <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
-        Digital Inclinometer & Tilt Meter
+        Online Inclinometer &amp; Clinometer
       </h1>
-      <p class="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto">
-        Lay your phone flat or against a surface to measure tilt angles, pitch, and slope degrees in real time.
+      <p class="text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto">
+        Measure physical surface tilt, roof pitch (<span class="font-mono">X/12</span>), ADA ramp grade, tree height via live camera sight, or slope directly from photos.
       </p>
     </div>
 
-    <!-- Main Inclinometer Dial Card -->
-    <div class="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 p-8 shadow-xs flex flex-col items-center justify-center gap-6">
-      <!-- Digital Angle Readout -->
-      <div class="text-center">
-        <div class="flex items-baseline justify-center gap-1">
-          <span id="tilt-deg" class="text-6xl sm:text-7xl font-mono font-black text-neutral-950 dark:text-white">
-            0.0
-          </span>
-          <span class="text-4xl font-light text-neutral-400">°</span>
-        </div>
-        <span id="level-status" class="inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
-          Perfect Level (0°)
-        </span>
-      </div>
-
-      <!-- Simulated Bubble Level Cylinder -->
-      <div class="w-full max-w-md h-12 rounded-full border-2 border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-950 relative overflow-hidden flex items-center justify-center">
-        <!-- Center reference tick lines -->
-        <div class="absolute w-12 h-full border-x-2 border-emerald-500 bg-emerald-500/10 pointer-events-none"></div>
-
-        <!-- The moving spirit bubble -->
-        <div
-          id="spirit-bubble"
-          class="w-10 h-8 rounded-full bg-emerald-500 shadow-md transition-transform duration-75 ease-out"
-          style="transform: translateX(0px);"
-        ></div>
-      </div>
-
-      <!-- Pitch / Roll Metrics -->
-      <div class="w-full grid grid-cols-2 gap-4 max-w-md text-center font-mono text-xs">
-        <div class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-100 dark:border-neutral-800">
-          <span class="text-neutral-500 block mb-1">Pitch (Front/Back)</span>
-          <span id="pitch-val" class="text-sm font-bold text-neutral-900 dark:text-white">0.0°</span>
-        </div>
-        <div class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-100 dark:border-neutral-800">
-          <span class="text-neutral-500 block mb-1">Roll (Side Tilt)</span>
-          <span id="roll-val" class="text-sm font-bold text-neutral-900 dark:text-white">0.0°</span>
+    <!-- Main Interactive Instrument Card -->
+    <div class="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-xs overflow-hidden">
+      <!-- Top Mode Tabs -->
+      <div class="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 p-2 sm:p-3">
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 max-w-2xl mx-auto" role="tablist" aria-label="Clinometer Modes">
+          <button
+            type="button"
+            role="tab"
+            id="tab-surface"
+            aria-selected="true"
+            data-mode="surface"
+            class="mode-tab min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-xs cursor-pointer"
+          >
+            Surface Tilt
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-camera"
+            aria-selected="false"
+            data-mode="camera"
+            class="mode-tab min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            Camera Sight
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-photo"
+            aria-selected="false"
+            data-mode="photo"
+            class="mode-tab min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            Photo Slope
+          </button>
         </div>
       </div>
 
-      <!-- Sensor Permission Button for iOS / Android -->
-      <button
-        id="sensor-perm-btn"
-        class="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors shadow-xs active:scale-98"
-      >
-        Enable Device Motion Sensors
-      </button>
-      <p id="sensor-note" class="text-[11px] text-neutral-500 dark:text-neutral-400 text-center max-w-sm">
-        On mobile, tap above to activate gyroscope/accelerometer. (Haptic vibration buzzes when reaching 0° level).
-      </p>
+      <!-- ==================== PANEL 1: SURFACE INCLINOMETER ==================== -->
+      <div id="panel-surface" class="p-5 sm:p-8 space-y-6">
+        <!-- Task Presets & Axis Bar -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3 pb-4 border-b border-neutral-100 dark:border-neutral-800">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-1 md:pb-0">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-400 mr-1 shrink-0">Preset:</span>
+            <button type="button" data-preset="standard" class="preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shrink-0 cursor-pointer">
+              Standard
+            </button>
+            <button type="button" data-preset="roof" class="preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 shrink-0 cursor-pointer">
+              Roof Pitch
+            </button>
+            <button type="button" data-preset="ada" class="preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 shrink-0 cursor-pointer">
+              ADA Ramp
+            </button>
+            <button type="button" data-preset="drainage" class="preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 shrink-0 cursor-pointer">
+              Drainage (1–2%)
+            </button>
+          </div>
 
-      <!-- Desktop manual slider fallback -->
-      <div class="w-full max-w-md space-y-1 pt-4 border-t border-neutral-100 dark:border-neutral-800">
-        <div class="flex justify-between text-xs text-neutral-500">
-          <span>Manual Angle Simulator</span>
-          <span id="slider-val" class="font-mono">0°</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-400">Axis:</span>
+            <select
+              id="axis-select"
+              aria-label="Measurement axis"
+              class="min-h-[34px] px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-xs font-medium text-neutral-800 dark:text-neutral-200"
+            >
+              <option value="roll">Side / Edge (Roll)</option>
+              <option value="pitch">Front / Back (Pitch)</option>
+              <option value="bullseye">2D Bullseye (Flat)</option>
+            </select>
+          </div>
         </div>
-        <input id="manual-slider" type="range" min="-90" max="90" value="0" class="w-full h-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-lg cursor-pointer" />
+
+        <!-- Dial + Primary Readout Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <!-- Left: Horizon / Pendulum SVG Dial + 2D Bullseye -->
+          <div class="flex flex-col items-center justify-center gap-4">
+            <div id="dial-container" class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+              <svg viewBox="0 0 240 240" class="w-full h-full select-none" aria-hidden="true">
+                <!-- Outer bezel -->
+                <circle cx="120" cy="120" r="110" class="fill-neutral-50 dark:fill-neutral-950 stroke-neutral-200 dark:stroke-neutral-800" stroke-width="2" />
+                <circle cx="120" cy="120" r="96" fill="none" class="stroke-neutral-200/70 dark:stroke-neutral-800" stroke-width="1" stroke-dasharray="3 4" />
+
+                <!-- Degree tick marks (0, 30, 45, 60, 90...) -->
+                <g class="stroke-neutral-400 dark:stroke-neutral-600" stroke-width="1.5">
+                  <line x1="120" y1="12" x2="120" y2="24" />
+                  <line x1="120" y1="216" x2="120" y2="228" />
+                  <line x1="12" y1="120" x2="24" y2="120" />
+                  <line x1="216" y1="120" x2="228" y2="120" />
+                  <!-- 45 deg ticks -->
+                  <line x1="43.6" y1="43.6" x2="52.1" y2="52.1" />
+                  <line x1="196.4" y1="43.6" x2="187.9" y2="52.1" />
+                  <line x1="43.6" y1="196.4" x2="52.1" y2="187.9" />
+                  <line x1="196.4" y1="196.4" x2="187.9" y2="187.9" />
+                </g>
+
+                <!-- Static horizontal reference -->
+                <line x1="30" y1="120" x2="210" y2="120" class="stroke-neutral-300 dark:stroke-neutral-700" stroke-width="1" stroke-dasharray="4 4" />
+
+                <!-- Rotating horizon bar -->
+                <g id="dial-horizon-group" transform="rotate(0 120 120)">
+                  <line x1="34" y1="120" x2="206" y2="120" id="dial-horizon-line" class="stroke-emerald-500 transition-colors" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="34" cy="120" r="3.5" class="fill-emerald-500" id="dial-dot-left" />
+                  <circle cx="206" cy="120" r="3.5" class="fill-emerald-500" id="dial-dot-right" />
+                  <!-- Vertical plumb pointer -->
+                  <line x1="120" y1="38" x2="120" y2="120" class="stroke-neutral-900 dark:stroke-white" stroke-width="2" stroke-linecap="round" />
+                  <polygon points="120,28 115,40 125,40" class="fill-neutral-900 dark:fill-white" />
+                </g>
+
+                <!-- Center pivot -->
+                <circle cx="120" cy="120" r="6" class="fill-white dark:fill-neutral-900 stroke-neutral-900 dark:stroke-white" stroke-width="2.5" />
+              </svg>
+
+              <!-- 2D Bullseye Overlay (shown when axis === 'bullseye') -->
+              <div id="bullseye-pad" class="hidden absolute inset-2 rounded-full border-2 border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 flex items-center justify-center overflow-hidden">
+                <div class="w-16 h-16 rounded-full border-2 border-emerald-500/70 bg-emerald-500/10 pointer-events-none"></div>
+                <div class="absolute inset-x-0 h-px bg-neutral-200 dark:bg-neutral-800 pointer-events-none"></div>
+                <div class="absolute inset-y-0 w-px bg-neutral-200 dark:bg-neutral-800 pointer-events-none"></div>
+                <div
+                  id="bullseye-dot"
+                  class="absolute w-9 h-9 rounded-full bg-emerald-500 shadow-md transition-transform duration-75 ease-out"
+                  style="transform: translate(0px, 0px);"
+                ></div>
+              </div>
+            </div>
+
+            <!-- 1D Spirit Bubble Cylinder -->
+            <div id="spirit-tube" class="w-full max-w-xs h-10 rounded-full border-2 border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-950 relative overflow-hidden flex items-center justify-center">
+              <div class="absolute w-12 h-full border-x-2 border-emerald-500 bg-emerald-500/10 pointer-events-none"></div>
+              <div
+                id="spirit-bubble"
+                class="w-9 h-7 rounded-full bg-emerald-500 shadow-sm transition-transform duration-75 ease-out"
+                style="transform: translateX(0px);"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Right: Digital Readouts & Compliance Badge -->
+          <div class="flex flex-col items-center md:items-start gap-4">
+            <div class="text-center md:text-left">
+              <div class="flex items-baseline justify-center md:justify-start gap-1">
+                <span id="tilt-deg" class="text-6xl sm:text-7xl font-mono font-black tracking-tight text-neutral-950 dark:text-white">
+                  0.0
+                </span>
+                <span class="text-4xl font-light text-neutral-400">°</span>
+                <span id="hold-badge" class="hidden ml-2 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                  HELD
+                </span>
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <span id="level-status" class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
+                  Perfect Level (0°)
+                </span>
+                <span id="zero-offset-badge" class="hidden px-2.5 py-1 text-[11px] font-mono rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
+                  Zero Offset: 0.0°
+                </span>
+              </div>
+            </div>
+
+            <!-- 4-Unit Conversion Grid -->
+            <div class="w-full grid grid-cols-2 gap-2.5 font-mono text-xs">
+              <div id="card-grade" class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-200/70 dark:border-neutral-800">
+                <span class="text-neutral-500 block mb-0.5 text-[11px]">Grade (%)</span>
+                <span id="grade-val" class="text-base font-bold text-neutral-900 dark:text-white">0.0%</span>
+              </div>
+              <div id="card-pitch" class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-200/70 dark:border-neutral-800">
+                <span class="text-neutral-500 block mb-0.5 text-[11px]">Roof Pitch</span>
+                <span id="pitch-ratio-val" class="text-base font-bold text-neutral-900 dark:text-white">0.0 / 12</span>
+              </div>
+              <div class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-200/70 dark:border-neutral-800">
+                <span class="text-neutral-500 block mb-0.5 text-[11px]">Slope Ratio</span>
+                <span id="ratio-val" class="text-sm font-bold text-neutral-900 dark:text-white">Flat</span>
+              </div>
+              <div class="bg-neutral-50 dark:bg-neutral-950 p-3 rounded-2xl border border-neutral-200/70 dark:border-neutral-800">
+                <span class="text-neutral-500 block mb-0.5 text-[11px]">Pitch / Roll</span>
+                <span class="text-sm font-bold text-neutral-900 dark:text-white">
+                  <span id="pitch-val">0.0°</span> / <span id="roll-val">0.0°</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Preset Guidance Banner -->
+            <div id="preset-info" class="w-full p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400">
+              Standard mode: place phone flat or on its edge. Green indicator snaps at 0°, 45°, and 90°.
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Controls Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button
+            id="sensor-perm-btn"
+            type="button"
+            class="min-h-[44px] px-5 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors shadow-xs cursor-pointer"
+          >
+            Enable Motion Sensors
+          </button>
+
+          <button
+            id="zero-btn"
+            type="button"
+            class="min-h-[44px] px-4 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+          >
+            Set Zero
+          </button>
+
+          <button
+            id="reset-zero-btn"
+            type="button"
+            class="hidden min-h-[44px] px-3.5 py-2.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-semibold hover:bg-blue-100 transition-colors cursor-pointer"
+          >
+            Clear Zero
+          </button>
+
+          <button
+            id="hold-btn"
+            type="button"
+            class="min-h-[44px] px-4 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+          >
+            Hold
+          </button>
+
+          <button
+            id="beep-btn"
+            type="button"
+            aria-pressed="false"
+            class="min-h-[44px] px-4 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+          >
+            Sound: Off
+          </button>
+
+          <button
+            id="copy-surface-btn"
+            type="button"
+            class="min-h-[44px] px-4 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+          >
+            Copy Reading
+          </button>
+        </div>
+
+        <p id="sensor-note" class="text-xs text-neutral-500 dark:text-neutral-400 text-center max-w-lg mx-auto">
+          On mobile, tap <strong>Enable Motion Sensors</strong> above. On desktop, use the simulator slider below or switch to <strong>Photo Slope</strong> to measure any image.
+        </p>
+
+        <!-- Manual Simulator Slider -->
+        <div class="w-full max-w-lg mx-auto space-y-1.5 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+          <div class="flex justify-between text-xs text-neutral-500">
+            <span>Manual Angle Simulator</span>
+            <span id="slider-val" class="font-mono font-semibold text-neutral-700 dark:text-neutral-300">0.0°</span>
+          </div>
+          <input id="manual-slider" type="range" min="-90" max="90" step="0.1" value="0" class="w-full h-2 bg-neutral-200 dark:bg-neutral-800 rounded-lg cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 2: CAMERA SIGHT CLINOMETER ==================== -->
+      <div id="panel-camera" class="hidden p-5 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+          <!-- Viewfinder (3 cols) -->
+          <div class="lg:col-span-3 space-y-3">
+            <div class="relative w-full aspect-[4/3] sm:aspect-video rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-800 flex items-center justify-center">
+              <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+
+              <!-- Placeholder before camera start -->
+              <div id="cam-placeholder" class="text-center p-6 space-y-3 max-w-sm">
+                <div class="w-12 h-12 rounded-2xl bg-neutral-800 text-white flex items-center justify-center mx-auto font-mono text-lg">
+                  +
+                </div>
+                <p class="text-sm font-semibold text-white">Camera Sight Clinometer</p>
+                <p class="text-xs text-neutral-400 leading-relaxed">
+                  Point your rear camera at a roof ridge, tree top, or hill slope. The crosshair locks elevation angle and roof pitch live.
+                </p>
+                <button
+                  id="start-cam-btn"
+                  type="button"
+                  class="min-h-[44px] px-5 py-2.5 rounded-full bg-white text-neutral-950 text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition-colors cursor-pointer"
+                >
+                  Start Camera &amp; Sensors
+                </button>
+              </div>
+
+              <!-- HUD Overlay -->
+              <div id="cam-hud" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-sm text-white font-mono text-xs border border-white/15">
+                    <span class="text-neutral-300 block text-[10px] uppercase">Elevation</span>
+                    <span id="cam-angle-readout" class="text-lg font-bold">0.0°</span>
+                  </div>
+                  <div class="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-sm text-white font-mono text-xs border border-white/15 text-right">
+                    <span class="text-neutral-300 block text-[10px] uppercase">Pitch / Grade</span>
+                    <span id="cam-pitch-readout" class="text-sm font-bold">0.0/12 • 0.0%</span>
+                  </div>
+                </div>
+
+                <!-- Center Crosshair + Artificial Horizon -->
+                <div class="relative flex items-center justify-center">
+                  <div id="cam-horizon" class="w-48 h-0.5 bg-emerald-400/80 shadow transition-transform duration-75"></div>
+                  <div class="absolute w-10 h-10 rounded-full border-2 border-white/85 flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                  </div>
+                </div>
+
+                <div class="text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full bg-black/60 text-[11px] text-neutral-200 font-mono">
+                    Use 1x zoom (avoid 0.5x ultra-wide) for accurate angles
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Camera Action Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="flip-cam-btn" type="button" class="min-h-[40px] px-3.5 py-2 rounded-full border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+                  Flip Camera
+                </button>
+                <button id="zero-horizon-btn" type="button" class="min-h-[40px] px-3.5 py-2 rounded-full border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+                  Zero Horizon
+                </button>
+                <button id="cam-hold-btn" type="button" class="min-h-[40px] px-3.5 py-2 rounded-full border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+                  Hold
+                </button>
+                <button id="stop-cam-btn" type="button" class="hidden min-h-[40px] px-3.5 py-2 rounded-full border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                  Stop Camera
+                </button>
+              </div>
+              <p id="cam-error" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium"></p>
+            </div>
+
+            <!-- Camera manual elevation fallback slider (great on desktop!) -->
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between text-[11px] text-neutral-500">
+                <span>Manual Elevation Simulator (for Desktop / Testing)</span>
+                <span id="cam-sim-val" class="font-mono">0.0°</span>
+              </div>
+              <input id="cam-sim-slider" type="range" min="-60" max="85" step="0.5" value="0" class="w-full h-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Tree & Building Height Calculator (2 cols) -->
+          <div class="lg:col-span-2 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">Trigonometry Sight</span>
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Tree &amp; Building Height</h2>
+              </div>
+              <div class="flex rounded-lg border border-neutral-200 dark:border-neutral-800 overflow-hidden text-xs font-mono">
+                <button type="button" data-unit="m" class="unit-btn px-2.5 py-1 bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold cursor-pointer">m</button>
+                <button type="button" data-unit="ft" class="unit-btn px-2.5 py-1 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 cursor-pointer">ft</button>
+              </div>
+            </div>
+
+            <!-- Ground Mode Toggle -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-200/60 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-semibold">
+              <button type="button" id="ground-flat-btn" class="ground-btn py-1.5 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs cursor-pointer">
+                Flat (1-Angle)
+              </button>
+              <button type="button" id="ground-slope-btn" class="ground-btn py-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 cursor-pointer">
+                Sloped (2-Angle)
+              </button>
+            </div>
+
+            <!-- Inputs -->
+            <div class="space-y-3 text-xs">
+              <div>
+                <label for="calc-dist" class="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  Horizontal Distance (<span class="unit-label">m</span>)
+                </label>
+                <input id="calc-dist" type="number" min="0.1" step="0.5" value="20" class="w-full min-h-[38px] px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-sm text-neutral-900 dark:text-white" />
+              </div>
+
+              <div id="eye-height-wrap">
+                <label for="calc-eye" class="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  Your Eye Height (<span class="unit-label">m</span>)
+                </label>
+                <input id="calc-eye" type="number" min="0" step="0.1" value="1.6" class="w-full min-h-[38px] px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-sm text-neutral-900 dark:text-white" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 items-end">
+                <div>
+                  <label for="calc-top-angle" class="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">Top Angle (°)</label>
+                  <input id="calc-top-angle" type="number" step="0.1" value="35" class="w-full min-h-[38px] px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-sm text-neutral-900 dark:text-white" />
+                </div>
+                <button id="lock-top-btn" type="button" class="min-h-[38px] px-3 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-semibold hover:opacity-90 cursor-pointer">
+                  Sight Top
+                </button>
+              </div>
+
+              <div id="base-angle-wrap" class="hidden grid grid-cols-2 gap-2 items-end">
+                <div>
+                  <label for="calc-base-angle" class="block font-medium text-neutral-700 dark:text-neutral-300 mb-1">Base Angle (°)</label>
+                  <input id="calc-base-angle" type="number" step="0.1" value="-5" class="w-full min-h-[38px] px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-sm text-neutral-900 dark:text-white" />
+                </div>
+                <button id="lock-base-btn" type="button" class="min-h-[38px] px-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 font-semibold text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+                  Sight Base
+                </button>
+              </div>
+            </div>
+
+            <!-- Height Result Box -->
+            <div class="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center space-y-1">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">Calculated Height</span>
+              <div id="height-result" class="text-3xl font-mono font-black text-emerald-600 dark:text-emerald-400">
+                15.60 m
+              </div>
+              <p id="height-formula" class="text-[11px] font-mono text-neutral-500">
+                20 × tan(35.0°) + 1.6
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 3: PHOTO / BLUEPRINT SLOPE ==================== -->
+      <div id="panel-photo" class="hidden p-5 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Photo &amp; Blueprint Slope Finder</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+              Upload, drop, or paste (<span class="font-mono">Ctrl+V</span>) any photo of a roof, ramp, or stair stringer, then drag points A &amp; B along the slope.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="min-h-[38px] px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold cursor-pointer inline-flex items-center hover:opacity-90">
+              Upload Photo
+              <input id="photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="sample-photo-btn" type="button" class="min-h-[38px] px-3.5 py-2 rounded-full border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              Load Sample Roof
+            </button>
+            <button id="reset-photo-pts" type="button" class="min-h-[38px] px-3.5 py-2 rounded-full border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              Reset Line
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Dropzone -->
+        <div id="photo-dropzone" class="relative w-full h-[360px] sm:h-[440px] rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-950 overflow-hidden flex items-center justify-center">
+          <canvas id="photo-canvas" class="w-full h-full touch-none crosshair-cursor block"></canvas>
+          <div id="photo-empty-hint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center space-y-2">
+            <span class="px-3 py-1 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-mono text-neutral-600 dark:text-neutral-300">
+              Drop image here • Paste (Ctrl+V) • Or click "Load Sample Roof"
+            </span>
+          </div>
+        </div>
+
+        <!-- Photo Slope Readout Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+          <div class="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <span class="text-neutral-500 block text-[11px]">Slope Angle</span>
+            <span id="photo-deg" class="text-lg font-bold text-neutral-900 dark:text-white">0.0°</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <span class="text-neutral-500 block text-[11px]">Grade (%)</span>
+            <span id="photo-grade" class="text-lg font-bold text-neutral-900 dark:text-white">0.0%</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <span class="text-neutral-500 block text-[11px]">Roof Pitch</span>
+            <span id="photo-pitch" class="text-lg font-bold text-neutral-900 dark:text-white">0.0 / 12</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <span class="text-neutral-500 block text-[11px]">Slope Ratio</span>
+            <span id="photo-ratio" class="text-lg font-bold text-neutral-900 dark:text-white">Flat</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Comprehensive SEO Reference & FAQ Section -->
+  <InclinometerKnowledge />
 </Layout>
 
 <script is:inline>
-  (function() {
+  (function () {
+    // ==================== SHARED MATH HELPERS ====================
+    function calcSlopeMetrics(deg) {
+      const absDeg = Math.min(89.9, Math.abs(deg));
+      const rad = (absDeg * Math.PI) / 180;
+      const tanVal = Math.tan(rad);
+      const grade = tanVal * 100;
+      const roofPitch = tanVal * 12;
+
+      let ratioStr = 'Flat';
+      if (absDeg >= 89.5) {
+        ratioStr = 'Vertical';
+      } else if (absDeg > 0.25) {
+        const run = 1 / tanVal;
+        ratioStr = `1 : ${run >= 10 ? run.toFixed(0) : run.toFixed(1)}`;
+      }
+
+      return {
+        absDeg,
+        gradeStr: absDeg >= 89.5 ? '∞ %' : `${grade.toFixed(1)}%`,
+        gradeNum: grade,
+        pitchStr: absDeg >= 89.5 ? '∞ / 12' : `${roofPitch.toFixed(1)} / 12`,
+        ratioStr,
+      };
+    }
+
+    // ==================== TAB SWITCHING ====================
+    const modeTabs = document.querySelectorAll('.mode-tab');
+    const panels = {
+      surface: document.getElementById('panel-surface'),
+      camera: document.getElementById('panel-camera'),
+      photo: document.getElementById('panel-photo'),
+    };
+    let activeMode = 'surface';
+
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-mode');
+        if (!mode || mode === activeMode) return;
+        activeMode = mode;
+
+        modeTabs.forEach((t) => {
+          const isMatch = t.getAttribute('data-mode') === mode;
+          t.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          t.className = isMatch
+            ? 'mode-tab min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-xs cursor-pointer'
+            : 'mode-tab min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 cursor-pointer';
+        });
+
+        Object.entries(panels).forEach(([k, el]) => {
+          if (!el) return;
+          el.classList.toggle('hidden', k !== mode);
+        });
+
+        if (mode === 'photo') {
+          resizePhotoCanvas();
+        }
+      });
+    });
+
+    // ==================== AUDIO BEEP & WAKE LOCK ====================
+    let audioCtx = null;
+    let beepEnabled = false;
+    let lastBeepZone = null;
+
+    function playLevelBeep() {
+      if (!beepEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    let wakeLock = null;
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator && !wakeLock) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+          });
+        } catch (e) {}
+      }
+    }
+
+    // ==================== SURFACE INCLINOMETER ====================
     const tiltDeg = document.getElementById('tilt-deg');
     const levelStatus = document.getElementById('level-status');
     const spiritBubble = document.getElementById('spirit-bubble');
+    const spiritTube = document.getElementById('spirit-tube');
+    const bullseyePad = document.getElementById('bullseye-pad');
+    const bullseyeDot = document.getElementById('bullseye-dot');
+    const dialHorizonGroup = document.getElementById('dial-horizon-group');
+    const dialHorizonLine = document.getElementById('dial-horizon-line');
+    const dialDotLeft = document.getElementById('dial-dot-left');
+    const dialDotRight = document.getElementById('dial-dot-right');
     const pitchVal = document.getElementById('pitch-val');
     const rollVal = document.getElementById('roll-val');
+    const gradeVal = document.getElementById('grade-val');
+    const pitchRatioVal = document.getElementById('pitch-ratio-val');
+    const ratioVal = document.getElementById('ratio-val');
+    const cardGrade = document.getElementById('card-grade');
+    const cardPitch = document.getElementById('card-pitch');
+    const presetInfo = document.getElementById('preset-info');
+
     const sensorBtn = document.getElementById('sensor-perm-btn');
     const sensorNote = document.getElementById('sensor-note');
+    const zeroBtn = document.getElementById('zero-btn');
+    const resetZeroBtn = document.getElementById('reset-zero-btn');
+    const zeroOffsetBadge = document.getElementById('zero-offset-badge');
+    const holdBtn = document.getElementById('hold-btn');
+    const holdBadge = document.getElementById('hold-badge');
+    const beepBtn = document.getElementById('beep-btn');
+    const copySurfaceBtn = document.getElementById('copy-surface-btn');
     const manualSlider = document.getElementById('manual-slider');
     const sliderVal = document.getElementById('slider-val');
+    const axisSelect = document.getElementById('axis-select');
+    const presetBtns = document.querySelectorAll('.preset-btn');
 
+    let currentPreset = 'standard';
+    let currentAxis = 'roll';
+    let zeroOffset = 0;
+    let zeroPitchOffset = 0;
+    let isHeld = false;
+    let sensorsActive = false;
+
+    let rawRoll = 0;
+    let rawPitch = 0;
+    let smoothRoll = 0;
+    let smoothPitch = 0;
+    let displayedAngle = 0;
     let wasLevel = false;
 
-    function updateAngle(angle) {
-      const rounded = Math.abs(angle).toFixed(1);
-      if (tiltDeg) tiltDeg.textContent = rounded;
+    const PRESET_DESCRIPTIONS = {
+      standard: 'Standard mode: place phone flat or on its edge. Green indicator snaps at 0°, 45°, and 90°.',
+      roof: 'Roof Pitch mode: place phone edge along a rafter or board to read standard X / 12 pitch.',
+      ada: 'ADA Ramp check: compliant wheelchair ramps must not exceed 1:12 slope (≤ 4.76° or 8.33% grade).',
+      drainage: 'Drainage Grade check: patios, showers & outdoor pipes typically target a 1% to 2% runoff slope (0.6°–1.2°).',
+    };
 
-      // Update spirit bubble position (-150px to +150px range)
-      const clampedAngle = Math.max(-45, Math.min(45, angle));
-      const translateX = (clampedAngle / 45) * 120;
-      if (spiritBubble) {
-        spiritBubble.style.transform = `translateX(${translateX}px)`;
-      }
-
-      // Status & Haptics
-      const isNowLevel = Math.abs(angle) < 0.8;
-      if (isNowLevel && !wasLevel && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(35);
-        } catch (err) {}
-      }
-      wasLevel = isNowLevel;
-
-      if (levelStatus) {
-        if (isNowLevel) {
-          levelStatus.textContent = 'Perfect Level (0°)';
-          levelStatus.className = 'inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900';
-        } else {
-          levelStatus.textContent = `Tilted ${Math.abs(angle).toFixed(1)}°`;
-          levelStatus.className = 'inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900';
-        }
-      }
-    }
-
-    // Manual slider fallback
-    manualSlider?.addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      if (sliderVal) sliderVal.textContent = `${val}°`;
-      if (rollVal) rollVal.textContent = `${val.toFixed(1)}°`;
-      updateAngle(val);
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-preset');
+        if (!p) return;
+        currentPreset = p;
+        presetBtns.forEach((b) => {
+          const active = b.getAttribute('data-preset') === p;
+          b.className = active
+            ? 'preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shrink-0 cursor-pointer'
+            : 'preset-btn min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 shrink-0 cursor-pointer';
+        });
+        if (presetInfo) presetInfo.textContent = PRESET_DESCRIPTIONS[p] || '';
+        cardPitch?.classList.toggle('ring-2', p === 'roof');
+        cardPitch?.classList.toggle('ring-neutral-900', p === 'roof');
+        cardGrade?.classList.toggle('ring-2', p === 'ada' || p === 'drainage');
+        cardGrade?.classList.toggle('ring-neutral-900', p === 'ada' || p === 'drainage');
+        renderSurface(displayedAngle, smoothPitch - zeroPitchOffset);
+      });
     });
 
-    // Device orientation handler
-    function handleOrientation(e) {
-      const gamma = e.gamma || 0; // Roll: Left to right
-      const beta = e.beta || 0;   // Pitch: Front to back
+    axisSelect?.addEventListener('change', (e) => {
+      currentAxis = e.target.value;
+      const isBullseye = currentAxis === 'bullseye';
+      bullseyePad?.classList.toggle('hidden', !isBullseye);
+      spiritTube?.classList.toggle('hidden', isBullseye);
+      if (!sensorsActive) {
+        renderSurface(parseFloat(manualSlider?.value || '0'), 0);
+      }
+    });
 
-      if (rollVal) rollVal.textContent = `${gamma.toFixed(1)}°`;
-      if (pitchVal) pitchVal.textContent = `${beta.toFixed(1)}°`;
+    function renderSurface(primaryAngle, secondaryPitch = 0) {
+      if (isHeld) return;
+      displayedAngle = primaryAngle;
+      const metrics = calcSlopeMetrics(primaryAngle);
 
-      // Use roll as primary level angle
-      updateAngle(gamma);
+      if (tiltDeg) tiltDeg.textContent = Math.abs(primaryAngle).toFixed(1);
+      if (gradeVal) gradeVal.textContent = metrics.gradeStr;
+      if (pitchRatioVal) pitchRatioVal.textContent = metrics.pitchStr;
+      if (ratioVal) ratioVal.textContent = metrics.ratioStr;
+
+      // Rotate dial horizon
+      if (dialHorizonGroup) {
+        dialHorizonGroup.setAttribute('transform', `rotate(${-primaryAngle.toFixed(2)} 120 120)`);
+      }
+
+      // Spirit bubble (-110px to +110px)
+      const clamped = Math.max(-45, Math.min(45, primaryAngle));
+      const tx = (clamped / 45) * 105;
+      if (spiritBubble) {
+        spiritBubble.style.transform = `translateX(${tx.toFixed(1)}px)`;
+      }
+
+      // 2D Bullseye dot
+      if (bullseyeDot && currentAxis === 'bullseye') {
+        const bx = (Math.max(-30, Math.min(30, primaryAngle)) / 30) * 72;
+        const by = (Math.max(-30, Math.min(30, secondaryPitch)) / 30) * 72;
+        bullseyeDot.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
+      }
+
+      // Determine level / snap state
+      const absA = Math.abs(primaryAngle);
+      const isZeroLevel = absA <= 0.5 && (currentAxis !== 'bullseye' || Math.abs(secondaryPitch) <= 0.8);
+      const isFortyFive = Math.abs(absA - 45) <= 0.5;
+      const isNinety = Math.abs(absA - 90) <= 0.5;
+      const isSnapZone = isZeroLevel || isFortyFive || isNinety;
+
+      const currentZone = isZeroLevel ? '0' : isFortyFive ? '45' : isNinety ? '90' : null;
+      if (currentZone && currentZone !== lastBeepZone) {
+        playLevelBeep();
+        if ('vibrate' in navigator) {
+          try {
+            navigator.vibrate(25);
+          } catch (e) {}
+        }
+      }
+      lastBeepZone = currentZone;
+      wasLevel = isZeroLevel;
+
+      // Color dial horizon
+      const horizonColor = isSnapZone ? 'stroke-emerald-500' : 'stroke-amber-500';
+      const dotColor = isSnapZone ? 'fill-emerald-500' : 'fill-amber-500';
+      dialHorizonLine?.setAttribute('class', `${horizonColor} transition-colors`);
+      dialDotLeft?.setAttribute('class', dotColor);
+      dialDotRight?.setAttribute('class', dotColor);
+
+      // Status pill based on preset
+      if (levelStatus) {
+        let text = '';
+        let badgeStyle = 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-900';
+
+        if (currentPreset === 'ada') {
+          if (absA <= 4.76) {
+            text = `ADA Compliant (${metrics.ratioStr})`;
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          } else {
+            text = `Too Steep for ADA (> 4.76°)`;
+            badgeStyle = 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-900';
+          }
+        } else if (currentPreset === 'drainage') {
+          if (metrics.gradeNum >= 1.0 && metrics.gradeNum <= 2.2) {
+            text = `Optimal Drainage (${metrics.gradeStr})`;
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          } else if (metrics.gradeNum < 1.0) {
+            text = `Too Flat for Runoff (< 1%)`;
+            badgeStyle = 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-900';
+          } else {
+            text = `Steeper Than 2% Grade`;
+            badgeStyle = 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-900';
+          }
+        } else if (currentPreset === 'roof') {
+          text = absA < 0.5 ? 'Flat Surface (0/12)' : `Roof Pitch: ${metrics.pitchStr}`;
+          if (isSnapZone) {
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          }
+        } else {
+          if (isZeroLevel) {
+            text = 'Perfect Level (0°)';
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          } else if (isFortyFive) {
+            text = 'Exact 45° Miter';
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          } else if (isNinety) {
+            text = 'Perfect Plumb (90°)';
+            badgeStyle = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900';
+          } else {
+            text = `Tilted ${absA.toFixed(1)}°`;
+          }
+        }
+
+        levelStatus.textContent = text;
+        levelStatus.className = `inline-block px-3 py-1 text-xs font-semibold rounded-full border ${badgeStyle}`;
+      }
     }
 
-    sensorBtn?.addEventListener('click', async () => {
-      // iOS 13+ requires explicit permission
+    manualSlider?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (sliderVal) sliderVal.textContent = `${val.toFixed(1)}°`;
+      if (rollVal) rollVal.textContent = `${val.toFixed(1)}°`;
+      if (isHeld) {
+        isHeld = false;
+        holdBadge?.classList.add('hidden');
+        if (holdBtn) holdBtn.textContent = 'Hold';
+      }
+      renderSurface(val - zeroOffset, 0);
+    });
+
+    zeroBtn?.addEventListener('click', () => {
+      if (sensorsActive) {
+        if (currentAxis === 'pitch') {
+          zeroOffset = smoothPitch;
+        } else {
+          zeroOffset = smoothRoll;
+          zeroPitchOffset = smoothPitch;
+        }
+      } else {
+        zeroOffset = parseFloat(manualSlider?.value || '0');
+      }
+      resetZeroBtn?.classList.remove('hidden');
+      if (zeroOffsetBadge) {
+        zeroOffsetBadge.textContent = `Zero Offset: ${zeroOffset.toFixed(1)}°`;
+        zeroOffsetBadge.classList.remove('hidden');
+      }
+      renderSurface(0, 0);
+    });
+
+    resetZeroBtn?.addEventListener('click', () => {
+      zeroOffset = 0;
+      zeroPitchOffset = 0;
+      resetZeroBtn.classList.add('hidden');
+      zeroOffsetBadge?.classList.add('hidden');
+      if (!sensorsActive) {
+        renderSurface(parseFloat(manualSlider?.value || '0'), 0);
+      }
+    });
+
+    holdBtn?.addEventListener('click', () => {
+      isHeld = !isHeld;
+      holdBadge?.classList.toggle('hidden', !isHeld);
+      holdBtn.textContent = isHeld ? 'Resume' : 'Hold';
+      holdBtn.className = isHeld
+        ? 'min-h-[44px] px-4 py-2.5 rounded-full border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold cursor-pointer'
+        : 'min-h-[44px] px-4 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer';
+    });
+
+    beepBtn?.addEventListener('click', () => {
+      beepEnabled = !beepEnabled;
+      beepBtn.setAttribute('aria-pressed', beepEnabled ? 'true' : 'false');
+      beepBtn.textContent = beepEnabled ? 'Sound: On' : 'Sound: Off';
+      if (beepEnabled) playLevelBeep();
+    });
+
+    copySurfaceBtn?.addEventListener('click', async () => {
+      const m = calcSlopeMetrics(displayedAngle);
+      const summary = `Angle: ${Math.abs(displayedAngle).toFixed(1)}° | Grade: ${m.gradeStr} | Roof Pitch: ${m.pitchStr} | Ratio: ${m.ratioStr}`;
+      try {
+        await navigator.clipboard.writeText(summary);
+        const orig = copySurfaceBtn.textContent;
+        copySurfaceBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copySurfaceBtn.textContent = orig;
+        }, 1600);
+      } catch (e) {}
+    });
+
+    // ==================== DEVICE ORIENTATION ENGINE (SMOOTHED) ====================
+    let camZeroOffset = 0;
+    let camElevation = 0;
+    let camSmoothBeta = 90;
+    let camHeld = false;
+
+    const camAngleReadout = document.getElementById('cam-angle-readout');
+    const camPitchReadout = document.getElementById('cam-pitch-readout');
+    const camHorizon = document.getElementById('cam-horizon');
+
+    function updateCameraHud(elev, rollTilt) {
+      if (camHeld) return;
+      camElevation = elev;
+      const m = calcSlopeMetrics(elev);
+      const sign = elev > 0.05 ? '+' : '';
+      if (camAngleReadout) camAngleReadout.textContent = `${sign}${elev.toFixed(1)}°`;
+      if (camPitchReadout) camPitchReadout.textContent = `${m.pitchStr} • ${m.gradeStr}`;
+      if (camHorizon) {
+        camHorizon.style.transform = `rotate(${(-rollTilt).toFixed(1)}deg)`;
+      }
+    }
+
+    function handleOrientation(e) {
+      if (e.beta === null && e.gamma === null) return;
+      sensorsActive = true;
+      rawRoll = e.gamma ?? 0;
+      rawPitch = e.beta ?? 0;
+
+      // Exponential low-pass filter to eliminate sensor jitter
+      const alpha = 0.18;
+      smoothRoll = smoothRoll + alpha * (rawRoll - smoothRoll);
+      smoothPitch = smoothPitch + alpha * (rawPitch - smoothPitch);
+
+      if (rollVal) rollVal.textContent = `${smoothRoll.toFixed(1)}°`;
+      if (pitchVal) pitchVal.textContent = `${smoothPitch.toFixed(1)}°`;
+
+      if (activeMode === 'surface') {
+        const primary = currentAxis === 'pitch' ? smoothPitch - zeroOffset : smoothRoll - zeroOffset;
+        const secondary = smoothPitch - zeroPitchOffset;
+        renderSurface(primary, secondary);
+      } else if (activeMode === 'camera') {
+        // When phone is held upright portrait looking at horizon, beta ~ 90.
+        // Tilting top toward user to look UP decreases beta -> positive elevation = 90 - beta.
+        camSmoothBeta = camSmoothBeta + 0.18 * (rawPitch - camSmoothBeta);
+        const elev = 90 - camSmoothBeta - camZeroOffset;
+        updateCameraHud(Math.max(-89, Math.min(89, elev)), smoothRoll);
+      }
+    }
+
+    async function enableMotionSensors() {
+      requestWakeLock();
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         try {
           const response = await DeviceOrientationEvent.requestPermission();
           if (response === 'granted') {
             window.addEventListener('deviceorientation', handleOrientation);
-            if (sensorBtn) sensorBtn.textContent = 'Sensor Active';
-            if (sensorNote) sensorNote.textContent = 'Motion sensor active. Move your phone to measure tilt.';
+            if (sensorBtn) sensorBtn.textContent = 'Sensors Active';
+            if (sensorNote) sensorNote.textContent = 'Motion sensors active with smoothing filter. Tilt device to measure.';
+            return true;
           } else {
-            alert('Sensor permission was denied.');
+            if (sensorNote) sensorNote.textContent = 'Sensor permission denied. Enable Motion & Orientation in Safari settings.';
+            return false;
           }
         } catch (err) {
           console.error(err);
+          return false;
         }
       } else if ('DeviceOrientationEvent' in window) {
         window.addEventListener('deviceorientation', handleOrientation);
-        if (sensorBtn) sensorBtn.textContent = 'Sensor Active';
-        if (sensorNote) sensorNote.textContent = 'Motion sensor active. Move your phone to measure tilt.';
+        if (sensorBtn) sensorBtn.textContent = 'Sensors Active';
+        if (sensorNote) sensorNote.textContent = 'Listening for device motion sensors. On desktop without sensors, use the slider or Photo Slope tab.';
+        return true;
       } else {
-        alert('Device orientation sensors are not supported on this browser.');
+        if (sensorNote) sensorNote.textContent = 'Motion sensors unavailable in this browser. Use the slider or Photo Slope tab.';
+        return false;
       }
+    }
+
+    sensorBtn?.addEventListener('click', enableMotionSensors);
+
+    // ==================== CAMERA SIGHT & TREE HEIGHT ====================
+    const camVideo = document.getElementById('cam-video');
+    const camPlaceholder = document.getElementById('cam-placeholder');
+    const startCamBtn = document.getElementById('start-cam-btn');
+    const stopCamBtn = document.getElementById('stop-cam-btn');
+    const flipCamBtn = document.getElementById('flip-cam-btn');
+    const zeroHorizonBtn = document.getElementById('zero-horizon-btn');
+    const camHoldBtn = document.getElementById('cam-hold-btn');
+    const camError = document.getElementById('cam-error');
+    const camSimSlider = document.getElementById('cam-sim-slider');
+    const camSimVal = document.getElementById('cam-sim-val');
+
+    let mediaStream = null;
+    let facingMode = 'environment';
+
+    async function startCamera() {
+      if (camError) camError.classList.add('hidden');
+      await enableMotionSensors();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (camError) {
+          camError.textContent = 'Camera API requires HTTPS and a modern browser.';
+          camError.classList.remove('hidden');
+        }
+        return;
+      }
+      stopCamera();
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode } },
+          audio: false,
+        });
+        if (camVideo) {
+          camVideo.srcObject = mediaStream;
+          camVideo.classList.remove('hidden');
+        }
+        camPlaceholder?.classList.add('hidden');
+        stopCamBtn?.classList.remove('hidden');
+      } catch (err) {
+        if (camError) {
+          camError.textContent = 'Camera access denied or unavailable on this device.';
+          camError.classList.remove('hidden');
+        }
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      if (camVideo) {
+        camVideo.srcObject = null;
+        camVideo.classList.add('hidden');
+      }
+      camPlaceholder?.classList.remove('hidden');
+      stopCamBtn?.classList.add('hidden');
+    }
+
+    startCamBtn?.addEventListener('click', startCamera);
+    stopCamBtn?.addEventListener('click', stopCamera);
+    flipCamBtn?.addEventListener('click', () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      if (mediaStream) startCamera();
+    });
+
+    zeroHorizonBtn?.addEventListener('click', () => {
+      if (sensorsActive) {
+        camZeroOffset = 90 - camSmoothBeta;
+        updateCameraHud(0, smoothRoll);
+      } else {
+        if (camSimSlider) camSimSlider.value = '0';
+        if (camSimVal) camSimVal.textContent = '0.0°';
+        updateCameraHud(0, 0);
+      }
+    });
+
+    camHoldBtn?.addEventListener('click', () => {
+      camHeld = !camHeld;
+      camHoldBtn.textContent = camHeld ? 'Resume' : 'Hold';
+    });
+
+    camSimSlider?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (camSimVal) camSimVal.textContent = `${val.toFixed(1)}°`;
+      if (camHeld) {
+        camHeld = false;
+        if (camHoldBtn) camHoldBtn.textContent = 'Hold';
+      }
+      updateCameraHud(val, 0);
+    });
+
+    // Tree & Building Height Calculator
+    const calcDist = document.getElementById('calc-dist');
+    const calcEye = document.getElementById('calc-eye');
+    const calcTopAngle = document.getElementById('calc-top-angle');
+    const calcBaseAngle = document.getElementById('calc-base-angle');
+    const lockTopBtn = document.getElementById('lock-top-btn');
+    const lockBaseBtn = document.getElementById('lock-base-btn');
+    const groundFlatBtn = document.getElementById('ground-flat-btn');
+    const groundSlopeBtn = document.getElementById('ground-slope-btn');
+    const eyeHeightWrap = document.getElementById('eye-height-wrap');
+    const baseAngleWrap = document.getElementById('base-angle-wrap');
+    const heightResult = document.getElementById('height-result');
+    const heightFormula = document.getElementById('height-formula');
+    const unitBtns = document.querySelectorAll('.unit-btn');
+    const unitLabels = document.querySelectorAll('.unit-label');
+
+    let groundMode = 'flat';
+    let distUnit = 'm';
+
+    function recomputeHeight() {
+      const d = Math.max(0, parseFloat(calcDist?.value || '0'));
+      const eye = Math.max(0, parseFloat(calcEye?.value || '0'));
+      const topDeg = Math.max(-89, Math.min(89, parseFloat(calcTopAngle?.value || '0')));
+      const baseDeg = Math.max(-89, Math.min(89, parseFloat(calcBaseAngle?.value || '0')));
+
+      let h = 0;
+      let formula = '';
+      if (groundMode === 'flat') {
+        h = d * Math.tan((topDeg * Math.PI) / 180) + eye;
+        formula = `${d} × tan(${topDeg.toFixed(1)}°) + ${eye}`;
+      } else {
+        h = d * (Math.tan((topDeg * Math.PI) / 180) - Math.tan((baseDeg * Math.PI) / 180));
+        formula = `${d} × (tan(${topDeg.toFixed(1)}°) − tan(${baseDeg.toFixed(1)}°))`;
+      }
+      if (heightResult) heightResult.textContent = `${Math.max(0, h).toFixed(2)} ${distUnit}`;
+      if (heightFormula) heightFormula.textContent = formula;
+    }
+
+    unitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const u = btn.getAttribute('data-unit');
+        if (!u || u === distUnit) return;
+        const factor = u === 'ft' ? 3.28084 : 1 / 3.28084;
+        if (calcDist) calcDist.value = (parseFloat(calcDist.value || '0') * factor).toFixed(1);
+        if (calcEye) calcEye.value = (parseFloat(calcEye.value || '0') * factor).toFixed(1);
+        distUnit = u;
+        unitLabels.forEach((el) => (el.textContent = u));
+        unitBtns.forEach((b) => {
+          const active = b.getAttribute('data-unit') === u;
+          b.className = active
+            ? 'unit-btn px-2.5 py-1 bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold cursor-pointer'
+            : 'unit-btn px-2.5 py-1 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 cursor-pointer';
+        });
+        recomputeHeight();
+      });
+    });
+
+    groundFlatBtn?.addEventListener('click', () => {
+      groundMode = 'flat';
+      groundFlatBtn.className = 'ground-btn py-1.5 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs cursor-pointer';
+      if (groundSlopeBtn) groundSlopeBtn.className = 'ground-btn py-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 cursor-pointer';
+      eyeHeightWrap?.classList.remove('hidden');
+      baseAngleWrap?.classList.add('hidden');
+      recomputeHeight();
+    });
+
+    groundSlopeBtn?.addEventListener('click', () => {
+      groundMode = 'slope';
+      groundSlopeBtn.className = 'ground-btn py-1.5 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs cursor-pointer';
+      if (groundFlatBtn) groundFlatBtn.className = 'ground-btn py-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 cursor-pointer';
+      eyeHeightWrap?.classList.add('hidden');
+      baseAngleWrap?.classList.remove('hidden');
+      baseAngleWrap?.classList.add('grid');
+      recomputeHeight();
+    });
+
+    [calcDist, calcEye, calcTopAngle, calcBaseAngle].forEach((inp) => {
+      inp?.addEventListener('input', recomputeHeight);
+    });
+
+    lockTopBtn?.addEventListener('click', () => {
+      if (calcTopAngle) calcTopAngle.value = camElevation.toFixed(1);
+      recomputeHeight();
+    });
+
+    lockBaseBtn?.addEventListener('click', () => {
+      if (calcBaseAngle) calcBaseAngle.value = camElevation.toFixed(1);
+      recomputeHeight();
+    });
+
+    recomputeHeight();
+
+    // ==================== PHOTO / BLUEPRINT SLOPE FINDER ====================
+    const photoInput = document.getElementById('photo-input');
+    const samplePhotoBtn = document.getElementById('sample-photo-btn');
+    const resetPhotoPtsBtn = document.getElementById('reset-photo-pts');
+    const photoDropzone = document.getElementById('photo-dropzone');
+    const photoCanvas = document.getElementById('photo-canvas');
+    const photoEmptyHint = document.getElementById('photo-empty-hint');
+    const photoDeg = document.getElementById('photo-deg');
+    const photoGrade = document.getElementById('photo-grade');
+    const photoPitch = document.getElementById('photo-pitch');
+    const photoRatio = document.getElementById('photo-ratio');
+
+    const ctx = photoCanvas?.getContext('2d');
+    let loadedImg = null;
+    let imgBox = { x: 0, y: 0, w: 1, h: 1 };
+    let ptA = { x: 0.25, y: 0.65 }; // Normalized [0..1] relative to drawn image
+    let ptB = { x: 0.65, y: 0.35 };
+    let draggingPt = null;
+
+    function resizePhotoCanvas() {
+      if (!photoCanvas || !photoDropzone) return;
+      const rect = photoDropzone.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      photoCanvas.width = rect.width * dpr;
+      photoCanvas.height = rect.height * dpr;
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawPhotoCanvas();
+    }
+
+    function drawPhotoCanvas() {
+      if (!photoCanvas || !ctx || !photoDropzone) return;
+      const w = photoDropzone.clientWidth;
+      const h = photoDropzone.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!loadedImg) return;
+
+      const scale = Math.min(w / loadedImg.width, h / loadedImg.height);
+      const dw = loadedImg.width * scale;
+      const dh = loadedImg.height * scale;
+      const ox = (w - dw) / 2;
+      const oy = (h - dh) / 2;
+      imgBox = { x: ox, y: oy, w: dw, h: dh };
+      ctx.drawImage(loadedImg, ox, oy, dw, dh);
+
+      const ax = ox + ptA.x * dw;
+      const ay = oy + ptA.y * dh;
+      const bx = ox + ptB.x * dw;
+      const by = oy + ptB.y * dh;
+
+      // Horizontal level reference line through lower point
+      const refY = Math.max(ay, by);
+      const startX = ay >= by ? ax : bx;
+      const endX = ay >= by ? bx : ax;
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.min(startX, endX) - 30, refY);
+      ctx.lineTo(Math.max(startX, endX) + 30, refY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Main measured slope line
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
+
+      // Handles A and B
+      [
+        { pt: { x: ax, y: ay }, label: 'A' },
+        { pt: { x: bx, y: by }, label: 'B' },
+      ].forEach(({ pt, label }) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#171717';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, pt.x, pt.y);
+      });
+
+      // Compute slope angle relative to horizontal
+      const dx = Math.abs(bx - ax);
+      const dy = Math.abs(by - ay);
+      const angleDeg = dx < 0.001 && dy < 0.001 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI;
+      const m = calcSlopeMetrics(angleDeg);
+
+      if (photoDeg) photoDeg.textContent = `${angleDeg.toFixed(1)}°`;
+      if (photoGrade) photoGrade.textContent = m.gradeStr;
+      if (photoPitch) photoPitch.textContent = m.pitchStr;
+      if (photoRatio) photoRatio.textContent = m.ratioStr;
+    }
+
+    function loadImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          photoEmptyHint?.classList.add('hidden');
+          resizePhotoCanvas();
+        };
+        img.src = ev.target?.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    photoInput?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) loadImageFile(file);
+    });
+
+    photoDropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+    photoDropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadImageFile(file);
+    });
+
+    window.addEventListener('paste', (e) => {
+      if (activeMode !== 'photo') return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) loadImageFile(file);
+          break;
+        }
+      }
+    });
+
+    // Generate clean architectural sample roof blueprint on canvas
+    samplePhotoBtn?.addEventListener('click', () => {
+      const off = document.createElement('canvas');
+      off.width = 960;
+      off.height = 540;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+
+      // Sky gradient
+      const grad = octx.createLinearGradient(0, 0, 0, 540);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e293b');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, 960, 540);
+
+      // Subtle blueprint grid
+      octx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      octx.lineWidth = 1;
+      for (let x = 0; x < 960; x += 30) {
+        octx.beginPath();
+        octx.moveTo(x, 0);
+        octx.lineTo(x, 540);
+        octx.stroke();
+      }
+      for (let y = 0; y < 540; y += 30) {
+        octx.beginPath();
+        octx.moveTo(0, y);
+        octx.lineTo(960, y);
+        octx.stroke();
+      }
+
+      // Ground
+      octx.fillStyle = '#334155';
+      octx.fillRect(0, 440, 960, 100);
+
+      // House wall
+      octx.fillStyle = '#475569';
+      octx.fillRect(240, 260, 480, 180);
+
+      // 6/12 Gable Roof (rise 120px over 240px half-span -> 26.57 deg)
+      octx.fillStyle = '#64748b';
+      octx.beginPath();
+      octx.moveTo(200, 260);
+      octx.lineTo(480, 120);
+      octx.lineTo(760, 260);
+      octx.closePath();
+      octx.fill();
+      octx.strokeStyle = '#e2e8f0';
+      octx.lineWidth = 4;
+      octx.stroke();
+
+      // Label
+      octx.fillStyle = '#94a3b8';
+      octx.font = '14px monospace';
+      octx.fillText('SAMPLE GABLE ROOF (DRAG POINTS A & B ALONG SLOPE)', 40, 45);
+
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        ptA = { x: 200 / 960, y: 260 / 540 };
+        ptB = { x: 480 / 960, y: 120 / 540 };
+        photoEmptyHint?.classList.add('hidden');
+        resizePhotoCanvas();
+      };
+      img.src = off.toDataURL();
+    });
+
+    resetPhotoPtsBtn?.addEventListener('click', () => {
+      ptA = { x: 0.25, y: 0.65 };
+      ptB = { x: 0.65, y: 0.35 };
+      drawPhotoCanvas();
+    });
+
+    function getCanvasNormCoords(e) {
+      if (!photoDropzone) return { x: 0.5, y: 0.5 };
+      const rect = photoDropzone.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      return {
+        x: Math.max(0, Math.min(1, (px - imgBox.x) / imgBox.w)),
+        y: Math.max(0, Math.min(1, (py - imgBox.y) / imgBox.h)),
+      };
+    }
+
+    photoCanvas?.addEventListener('pointerdown', (e) => {
+      if (!loadedImg || !photoDropzone) return;
+      const rect = photoDropzone.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const ax = imgBox.x + ptA.x * imgBox.w;
+      const ay = imgBox.y + ptA.y * imgBox.h;
+      const bx = imgBox.x + ptB.x * imgBox.w;
+      const by = imgBox.y + ptB.y * imgBox.h;
+
+      const distA = Math.hypot(px - ax, py - ay);
+      const distB = Math.hypot(px - bx, py - by);
+      draggingPt = distA <= distB ? 'A' : 'B';
+      if (Math.min(distA, distB) > 36) {
+        // Click far from handles moves nearest handle there immediately
+        const norm = getCanvasNormCoords(e);
+        if (draggingPt === 'A') ptA = norm;
+        else ptB = norm;
+        drawPhotoCanvas();
+      }
+      photoCanvas.setPointerCapture(e.pointerId);
+    });
+
+    photoCanvas?.addEventListener('pointermove', (e) => {
+      if (!draggingPt) return;
+      const norm = getCanvasNormCoords(e);
+      if (draggingPt === 'A') ptA = norm;
+      else ptB = norm;
+      drawPhotoCanvas();
+    });
+
+    photoCanvas?.addEventListener('pointerup', () => {
+      draggingPt = null;
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeMode === 'photo') resizePhotoCanvas();
     });
   })();
 </script>

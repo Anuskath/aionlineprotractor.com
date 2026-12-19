@@ -6,25 +6,26 @@ import AngleKnowledge from '../components/AngleKnowledge.astro';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '360° Online Protractor Tool',
-  url: 'https://aionlineprotractor.com/360-protractor',
-  description: 'Full circle 360-degree online protractor for measuring reflex angles, bearings, and circular geometry on screen.',
+  name: '360 Protractor - Full Circle Online Protractor',
+  url: 'https://aionlineprotractor.com/360-protractor/',
+  description: 'Free 360 protractor and full circle 360 degree protractor online for measuring reflex angles, compass bearings, and circular geometry.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any Web Browser',
 };
 ---
 
 <Layout
-  title="360° Online Protractor - Full Circle Digital Angle Measurement"
-  description="Free 360-degree full circle online protractor. Measure reflex angles, compass bearings, navigation headings, and circular geometry with sub-pixel ray dragging."
-  canonical="https://aionlineprotractor.com/360-protractor"
+  title="360 Protractor - Free 360 Degree Full Circle Online Protractor"
+  description="Free 360 protractor and full circle 360 degree protractor online. Measure reflex angles (180°–360°), compass bearings, and upload photos or PDFs directly in your browser."
+  keywords="360 protractor, 360 degree protractor, full circle protractor, online protractor 360, 360° online protractor, reflex angle protractor"
+  canonical="https://aionlineprotractor.com/360-protractor/"
   jsonLd={jsonLd}
   currentPath="/360-protractor"
 >
   <ProtractorApp
     initialMode="360"
-    pageTitle="360° Full Circle Online Protractor"
-    pageSubtitle="Measure reflex angles (180° - 360°), circular bearings, and full-rotation radial angles directly in your browser."
+    pageTitle="360 Degree Full Circle Online Protractor"
+    pageSubtitle="Free 360 protractor to measure reflex angles (180° - 360°), compass bearings, and full-rotation angles directly on screen or uploaded photos."
     allowImageUpload={true}
   />
   <AngleKnowledge />
